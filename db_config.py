@@ -13,7 +13,7 @@ DB_CONFIG = {
     "host": os.environ.get("DB_HOST", "localhost"),
     "port": int(os.environ.get("DB_PORT", "3306")),
     "user": os.environ.get("DB_USER", "root"),
-    "password": os.environ.get("DB_PASSWORD", "Ayush@1203"),
+    "password": os.environ.get("DB_PASSWORD", "PASSWORD"), #Replace your password
     "database": os.environ.get("DB_NAME", "skillswap"),
     "charset": "utf8mb4",
     "collation": "utf8mb4_unicode_ci",
