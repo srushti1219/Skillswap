@@ -175,9 +175,3 @@ An admin account is created automatically on first startup:
 - Profile photos
 - Skill matching suggestions
 - Real-time chat with WebSockets
-
----
-
-## License
-
-This project is released under the MIT License. Add a `LICENSE` file if you want to publish it under that license.
