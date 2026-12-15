@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block body_class %}page-admin{% endblock %}
+
+{% block content %}
+{% set token = csrf_token() %}
+
+<div class="page-head">
+  <div>
+    <h1>Admin panel</h1>
+    <p class="muted">Monitor the platform and moderate content.</p>
+  </div>
+</div>
+
+<section class="grid grid-4 stats" aria-label="Platform stats">
+  <div class="card stat"><span class="stat-num">{{ stats.total_students }}</span><span class="stat-label">Total students</span></div>
+  <div class="card stat"><span class="stat-num">{{ stats.total_skills }}</span><span class="stat-label">Total skills</span></div>
+  <div class="card stat"><span class="stat-num">{{ stats.active_swaps }}</span><span class="stat-label">Active swaps</span></div>
+  <div class="card stat"><span class="stat-num">{{ stats.completed_swaps }}</span><span class="stat-label">Completed swaps</span></div>
+</section>
+
+<div class="tabs" role="tablist">
+  <button type="button" class="tab-btn active" data-tab-target="tab-users" role="tab">Users ({{ users|length }})</button>
+  <button type="button" class="tab-btn" data-tab-target="tab-skills" role="tab">Skills ({{ skills|length }})</button>
+  <button type="button" class="tab-btn" data-tab-target="tab-swaps" role="tab">Swaps ({{ swaps|length }})</button>
+</div>
+
+{# ---------------- Users ---------------- #}
+<section class="card tab-panel active" id="tab-users" role="tabpanel">
+  <div class="panel-head">
+    <h2>User management</h2>
+    <input type="search" class="table-filter" data-filter-table="users-table" placeholder="Filter users&hellip;" aria-label="Filter users">
+  </div>
+  <div class="table-wrap">
+    <table class="table" id="users-table">
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>College</th><th>Skills</th><th>Swaps</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.college or '—' }}</td>
+            <td>{{ u.skill_count }}</td>
+            <td>{{ u.swap_count }}</td>
+            <td><span class="badge badge-{{ u.status }}">{{ u.status|capitalize }}</span></td>
+            <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+            <td class="actions">
+              <form method="post" action="{{ url_for('admin_toggle_user', user_id=u.id) }}"
+                    {% if u.status == 'active' %}data-confirm="Suspend {{ u.name }}? They will be logged out and blocked."{% endif %}>
+                <input type="hidden" name="csrf_token" value="{{ token }}">
+                <button type="submit" class="btn btn-sm {{ 'btn-outline' if u.status == 'active' else 'btn-primary' }}">
+                  {{ 'Suspend' if u.status == 'active' else 'Activate' }}
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}"
+                    data-confirm="Permanently delete {{ u.name }} and all their skills, swaps and messages?">
+                <input type="hidden" name="csrf_token" value="{{ token }}">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="empty">No students have registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ---------------- Skills ---------------- #}
+<section class="card tab-panel" id="tab-skills" role="tabpanel">
+  <div class="panel-head">
+    <h2>Skill moderation</h2>
+    <input type="search" class="table-filter" data-filter-table="skills-table" placeholder="Filter skills&hellip;" aria-label="Filter skills">
+  </div>
+  <div class="table-wrap">
+    <table class="table" id="skills-table">
+      <thead>
+        <tr><th>Skill</th><th>Category</th><th>Type</th><th>Description</th><th>Owner</th><th>Added</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for s in skills %}
+          <tr>
+            <td>{{ s.skill_name }}</td>
+            <td>{{ s.category }}</td>
+            <td><span class="badge badge-{{ s.skill_type }}">{{ s.skill_type|capitalize }}</span></td>
+            <td class="cell-desc">{{ s.description or '—' }}</td>
+            <td>{{ s.owner_name }}<br><span class="muted small">{{ s.owner_email }}</span></td>
+            <td>{{ s.created_at.strftime('%d %b %Y') }}</td>
+            <td class="actions">
+              <form method="post" action="{{ url_for('admin_delete_skill', skill_id=s.id) }}"
+                    data-confirm="Delete the skill &quot;{{ s.skill_name }}&quot;? Any swaps using it will be removed.">
+                <input type="hidden" name="csrf_token" value="{{ token }}">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="empty">No skills have been added yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# ---------------- Swaps ---------------- #}
+<section class="card tab-panel" id="tab-swaps" role="tabpanel">
+  <div class="panel-head">
+    <h2>All swap requests</h2>
+    <input type="search" class="table-filter" data-filter-table="swaps-table" placeholder="Filter swaps&hellip;" aria-label="Filter swaps">
+  </div>
+  <div class="table-wrap">
+    <table class="table" id="swaps-table">
+      <thead>
+        <tr><th>#</th><th>Requester</th><th>Offers</th><th>Receiver</th><th>Wants</th><th>Status</th><th>Created</th><th>Updated</th></tr>
+      </thead>
+      <tbody>
+        {% for s in swaps %}
+          <tr>
+            <td>{{ s.id }}</td>
+            <td>{{ s.requester_name }}</td>
+            <td>{{ s.offered_skill_name }}</td>
+            <td>{{ s.receiver_name }}</td>
+            <td>{{ s.requested_skill_name }}</td>
+            <td><span class="badge badge-{{ s.status }}">{{ s.status|capitalize }}</span></td>
+            <td>{{ s.created_at.strftime('%d %b %Y') }}</td>
+            <td>{{ s.updated_at.strftime('%d %b %Y') }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="empty">No swap requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

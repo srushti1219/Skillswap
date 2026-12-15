@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Explore{% endblock %}
+{% block body_class %}page-explore{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Explore students</h1>
+    <p class="muted">Search by skill, name or college. Results update as you type.</p>
+  </div>
+</div>
+
+{% if not my_teach_skills %}
+  <div class="notice notice-warn">
+    You need at least one skill you can <strong>teach</strong> before you can send a swap request.
+    <a href="{{ url_for('dashboard') }}#add-skill">Add one on your dashboard</a>.
+  </div>
+{% endif %}
+
+<section class="card filter-bar">
+  <div class="form-group grow">
+    <label for="search-input">Search</label>
+    <input type="search" id="search-input" value="{{ initial_q }}" maxlength="100" placeholder="e.g. Python, guitar, Pune University&hellip;" autocomplete="off">
+  </div>
+  <div class="form-group">
+    <label for="category-filter">Category</label>
+    <select id="category-filter">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if c == initial_category else '' }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="button" id="clear-filters" class="btn btn-outline">Clear</button>
+</section>
+
+<p id="result-count" class="muted result-count" aria-live="polite"></p>
+
+<section id="results" class="grid grid-3 results-grid"
+         data-api-url="{{ url_for('api_explore') }}"
+         data-can-swap="{{ 'true' if my_teach_skills else 'false' }}">
+  <p class="empty">Loading students&hellip;</p>
+</section>
+
+{# Swap request modal: opened by JS when a "Request swap" button is clicked #}
+<div class="modal" id="swap-modal" hidden role="dialog" aria-modal="true" aria-labelledby="swap-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="swap-title">Request a swap with <span id="swap-partner"></span></h3>
+      <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    </div>
+
+    <form method="post" action="{{ url_for('request_swap') }}" id="swap-form" data-validate novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="receiver_id" id="swap-receiver-id" value="">
+
+      <div class="form-group">
+        <label for="offered-skill-select">I will teach</label>
+        <select id="offered-skill-select" name="offered_skill_id" required {{ '' if my_teach_skills else 'disabled' }}>
+          <option value="" disabled selected>Choose one of your skills&hellip;</option>
+          {% for s in my_teach_skills %}
+            <option value="{{ s.id }}">{{ s.skill_name }} ({{ s.category }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="requested-skill-select">In exchange, I want to learn</label>
+        <select id="requested-skill-select" name="requested_skill_id" required>
+          <option value="" disabled selected>Choose their skill&hellip;</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary" {{ '' if my_teach_skills else 'disabled' }}>Send request</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

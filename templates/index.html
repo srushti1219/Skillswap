@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Teach what you know.<br>Learn what you don't.</h1>
+  <p class="hero-sub">SkillSwap is a free community where students exchange skills with each other. No payments, just people helping people.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">Get started</a>
+    <a class="btn btn-outline btn-lg" href="{{ url_for('login') }}">I already have an account</a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">How it works</h2>
+  <div class="grid grid-3">
+    <article class="card step-card">
+      <span class="step-num">1</span>
+      <h3>List your skills</h3>
+      <p>Add skills you can teach and skills you want to learn.</p>
+    </article>
+    <article class="card step-card">
+      <span class="step-num">2</span>
+      <h3>Find a match</h3>
+      <p>Search other students and send a swap request: your skill for theirs.</p>
+    </article>
+    <article class="card step-card">
+      <span class="step-num">3</span>
+      <h3>Swap and review</h3>
+      <p>Chat, learn together, mark the swap complete and leave a star review.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Popular categories</h2>
+  <div class="chip-row">
+    {% for c in categories %}
+      <span class="chip">{{ c }}</span>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
